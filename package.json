@@ -26,5 +26,8 @@
     "hardhat": "^3.25.0",
     "typescript": "~6.0.3",
     "viem": "^2.58.15"
+  },
+  "dependencies": {
+    "ethers": "^6.18.0"
   }
 }

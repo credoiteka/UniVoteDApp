@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_39-f6c26ddcd3233652586fad50adbde0117518e7d7",
+  "solcVersion": "0.8.39",
+  "solcLongVersion": "0.8.39+commit.ce47f2c8",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.25.0"
+  },
+  "userSourceNameMap": {
+    "contracts/VotingSystem.sol": "project/contracts/VotingSystem.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "osaka",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/VotingSystem.sol": {
+        "content": "\r\n// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.28;\r\n\r\ncontract VotingSystem {\r\n\r\n    address public admin;\r\n    bool public votingOpen;\r\n    bool public electionEnded;\r\n\r\n    struct Candidate {\r\n        uint256 id;\r\n        string name;\r\n        uint256 voteCount;\r\n    }\r\n\r\n    Candidate[] public candidates;\r\n\r\n    mapping(address => bool) public authorizedVoters;\r\n    mapping(address => bool) public hasVoted;\r\n\r\n    uint256 public totalVotes;\r\n\r\n    event CandidateAdded(uint256 id, string name);\r\n    event VoterAuthorized(address voter);\r\n    event VotingStarted();\r\n    event VoteCast(address voter, uint256 candidateId);\r\n    event VotingEnded();\r\n\r\n    constructor() {\r\n        admin = msg.sender;\r\n    }\r\n\r\n    modifier onlyAdmin() {\r\n        require(msg.sender == admin, \"Only admin allowed\");\r\n        _;\r\n    }\r\n\r\n    // Register a candidate\r\n    function addCandidate(string memory _name)\r\n        public onlyAdmin\r\n    {\r\n        require(!votingOpen, \"Voting already open\");\r\n        require(!electionEnded, \"Election ended\");\r\n        require(bytes(_name).length > 0, \"Name required\");\r\n\r\n        uint256 id = candidates.length;\r\n\r\n        candidates.push(Candidate(id, _name, 0));\r\n\r\n        emit CandidateAdded(id, _name);\r\n    }\r\n\r\n    // Authorize an eligible voter\r\n    function authorizeVoter(address _voter)\r\n        public onlyAdmin\r\n    {\r\n        require(!votingOpen, \"Voting already open\");\r\n        require(!electionEnded, \"Election ended\");\r\n        require(_voter != address(0), \"Invalid address\");\r\n\r\n        authorizedVoters[_voter] = true;\r\n\r\n        emit VoterAuthorized(_voter);\r\n    }\r\n\r\n    // Open the election\r\n    function startVoting() public onlyAdmin {\r\n        require(!votingOpen, \"Voting already open\");\r\n        require(!electionEnded, \"Election ended\");\r\n        require(candidates.length >= 2, \"Minimum two candidates\");\r\n\r\n        votingOpen = true;\r\n\r\n        emit VotingStarted();\r\n    }\r\n\r\n    // Cast a vote\r\n    function vote(uint256 _candidateId) public {\r\n        require(votingOpen, \"Voting is closed\");\r\n        require(authorizedVoters[msg.sender], \"Not authorized\");\r\n        require(!hasVoted[msg.sender], \"Already voted\");\r\n        require(_candidateId < candidates.length, \"Invalid candidate\");\r\n\r\n        hasVoted[msg.sender] = true;\r\n        candidates[_candidateId].voteCount++;\r\n        totalVotes++;\r\n\r\n        emit VoteCast(msg.sender, _candidateId);\r\n    }\r\n\r\n    // Close the election\r\n    function endVoting() public onlyAdmin {\r\n        require(votingOpen, \"Voting is not open\");\r\n\r\n        votingOpen = false;\r\n        electionEnded = true;\r\n\r\n        emit VotingEnded();\r\n    }\r\n\r\n    // Retrieve all candidates\r\n    function getCandidates()\r\n        public view returns (Candidate[] memory)\r\n    {\r\n        return candidates;\r\n    }\r\n\r\n    // Retrieve election results\r\n    function getResults()\r\n        public view returns (Candidate[] memory)\r\n    {\r\n        return candidates;\r\n    }\r\n\r\n    // Get the number of candidates\r\n    function getCandidateCount()\r\n        public view returns (uint256)\r\n    {\r\n        return candidates.length;\r\n    }\r\n\r\n    // Check voter eligibility\r\n    function checkVoter(address _voter)\r\n        public view returns (bool, bool)\r\n    {\r\n        return (\r\n            authorizedVoters[_voter],\r\n            hasVoted[_voter]\r\n        );\r\n    }\r\n}\r\n"
+      }
+    }
+  }
+}
